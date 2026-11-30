@@ -1,8 +1,9 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
-import { useMemo, useRef, type MutableRefObject } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { CoreState } from "./crystal-blast";
 
 const projected = new THREE.Vector3();
@@ -19,12 +20,12 @@ export type SceneInput = {
 /** Довжина польоту камери вздовж осі z за всю сторінку. */
 const PATH = 30;
 const BG = "#07080c";
-const BG_PROMO = "#0b0305";
+const BG_PROMO = "#0d0306";
 
 /** Палітра сцени: звичайна (фіолет) і святкова (червоний + золото). */
 const palette = (promo: boolean) =>
   promo
-    ? { field: "#ffd9d9", gateA: "#ff7d89", gateB: "#e11d2e", core: "#d4101f", coreWire: "#ffd98a", ring: "#ffe3a8", float: "#e11d2e", key: "#ff8a95", fill: "#ffd98a" }
+    ? { field: "#e8cf9f", gateA: "#e8cf9f", gateB: "#b3121f", core: "#8f0a16", coreWire: "#dcc08e", ring: "#dcc08e", float: "#8f0a16", key: "#ffdcae", fill: "#ff3a4a" }
     : { field: "#b3a3ff", gateA: "#c9bdff", gateB: "#7b5cff", core: "#6c4cf5", coreWire: "#a591ff", ring: "#d7cfff", float: "#8a6bff", key: "#b7a6ff", fill: "#ffffff" };
 
 function mulberry32(seed: number) {
@@ -36,6 +37,40 @@ function mulberry32(seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/** М'яка кругла «боке»-текстура для частинок (замість квадратних пікселів). */
+let softDot: THREE.Texture | null = null;
+function getSoftDot() {
+  if (softDot || typeof document === "undefined") return softDot;
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.35, "rgba(255,255,255,0.55)");
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  softDot = new THREE.CanvasTexture(c);
+  return softDot;
+}
+
+/** Студійне освітлення для відблисків на склі й металі (лише в святковому режимі). */
+function StudioEnv({ enabled }: { enabled: boolean }) {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    if (!enabled) return;
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = env;
+    return () => {
+      scene.environment = null;
+      env.dispose();
+      pmrem.dispose();
+    };
+  }, [enabled, gl, scene]);
+  return null;
 }
 
 /** Кусково-лінійна інтерполяція ключових кадрів за прогресом. */
@@ -52,7 +87,7 @@ function sample(keys: number[], t: number) {
 const CORE_X = [0.27, 0.31, 0.27, 0.31, 0.27, 0.31, 0.2];
 const CORE_Y = [0, 0.12, -0.08, 0.14, -0.04, 0.1, -0.14];
 
-function Field({ count, animate, color }: { count: number; animate: boolean; color: string }) {
+function Field({ count, animate, color, promo = false }: { count: number; animate: boolean; color: string; promo?: boolean }) {
   const ref = useRef<THREE.Points>(null);
   const positions = useMemo(() => {
     const rand = mulberry32(11);
@@ -76,10 +111,11 @@ function Field({ count, animate, color }: { count: number; animate: boolean; col
       </bufferGeometry>
       <pointsMaterial
         color={color}
-        size={0.03}
+        size={promo ? 0.09 : 0.03}
+        map={promo ? getSoftDot() : null}
         sizeAttenuation
         transparent
-        opacity={0.8}
+        opacity={promo ? 0.55 : 0.8}
         depthWrite={false}
         blending={THREE.AdditiveBlending}
       />
@@ -122,7 +158,7 @@ function Snow({ count, animate }: { count: number; animate: boolean }) {
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[data.pos, 3]} />
       </bufferGeometry>
-      <pointsMaterial color="#ffffff" size={0.075} sizeAttenuation transparent opacity={0.9} depthWrite={false} />
+      <pointsMaterial color="#fff5ea" size={0.07} map={getSoftDot()} sizeAttenuation transparent opacity={0.7} depthWrite={false} />
     </points>
   );
 }
@@ -174,29 +210,86 @@ function Core({ input, animate, p, promo }: { input: SceneInput; animate: boolea
     const view = state.viewport.getCurrentViewport(camera, [0, 0, z]);
     const wide = view.width / view.height > 1.2;
 
-    const targetX = wide ? sample(CORE_X, progress) * view.width : 0;
-    const targetY = wide ? sample(CORE_Y, progress) * view.height : -view.height * 0.24;
+    // Святкова куля: у hero праворуч від тексту, далі відпливає до краю екрана й зменшується, щоб не заважати контенту.
+    // На телефоні вона лише виглядає з правого верхнього кута.
+    const leave = THREE.MathUtils.smoothstep(progress, 0.015, 0.1);
+    const targetX = promo
+      ? wide
+        ? THREE.MathUtils.lerp(0.25, 0.47, leave) * view.width
+        : view.width * 0.4
+      : wide
+        ? sample(CORE_X, progress) * view.width
+        : 0;
+    const targetY = promo
+      ? wide
+        ? THREE.MathUtils.lerp(0.02, 0.12, leave) * view.height
+        : view.height * 0.3
+      : wide
+        ? sample(CORE_Y, progress) * view.height
+        : -view.height * 0.24;
     node.position.x = THREE.MathUtils.lerp(node.position.x, targetX, 0.06);
     node.position.y = THREE.MathUtils.lerp(node.position.y, targetY + (animate ? Math.sin(clock.elapsedTime * 0.7) * 0.12 : 0), 0.06);
     node.position.z = z;
 
     const core = input.core.current;
-    const base = wide ? 0.82 : 0.6;
-    const pulse = 1 + Math.sin(progress * Math.PI * 4) * 0.12;
+    const base = promo ? (wide ? THREE.MathUtils.lerp(0.82, 0.55, leave) : 0.34) : wide ? 0.82 : 0.6;
+    const pulse = promo ? 1 : 1 + Math.sin(progress * Math.PI * 4) * 0.12;
     node.scale.setScalar(THREE.MathUtils.lerp(node.scale.x, base * pulse * core.scale, 0.08));
 
     // Де кристал на екрані зараз: за цим працює клік по ньому.
     const ndc = projected.copy(node.position).project(camera);
     core.x = ((ndc.x + 1) / 2) * state.size.width;
     core.y = ((1 - ndc.y) / 2) * state.size.height;
-    core.r = 1.68 * base * pulse * (state.size.height / view.height);
+    core.r = (promo ? 1.3 : 1.68) * base * pulse * (state.size.height / view.height);
 
-    if (animate) {
+    if (animate && promo) {
+      // Куля «висить»: повільно обертається навколо осі й ледь гойдається, без перевертання.
+      node.rotation.y += delta * 0.25 * (1 + core.spin);
+      node.rotation.x = THREE.MathUtils.lerp(node.rotation.x, input.pointer.current.y * 0.18, 0.05);
+      node.rotation.z = THREE.MathUtils.lerp(node.rotation.z, Math.sin(clock.elapsedTime * 0.6) * 0.06 - input.pointer.current.x * 0.15, 0.05);
+    } else if (animate) {
       node.rotation.y += delta * 0.2 * (1 + core.spin);
       node.rotation.x = THREE.MathUtils.lerp(node.rotation.x, progress * Math.PI * 1.6 + input.pointer.current.y * 0.5, 0.05);
       node.rotation.z = THREE.MathUtils.lerp(node.rotation.z, -input.pointer.current.x * 0.4, 0.05);
     }
   });
+
+  if (promo) {
+    return (
+      <group ref={group}>
+        <mesh>
+          <sphereGeometry args={[1.25, 96, 96]} />
+          <meshPhysicalMaterial color={p.core} metalness={0.75} roughness={0.12} clearcoat={1} clearcoatRoughness={0.04} envMapIntensity={1.6} />
+        </mesh>
+        {/* Тонкий гравійований пояс. */}
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[1.255, 0.012, 12, 200]} />
+          <meshStandardMaterial color="#e2c58c" metalness={1} roughness={0.2} />
+        </mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.42, 0]}>
+          <torusGeometry args={[1.18, 0.006, 8, 200]} />
+          <meshStandardMaterial color="#e2c58c" metalness={1} roughness={0.25} />
+        </mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -0.42, 0]}>
+          <torusGeometry args={[1.18, 0.006, 8, 200]} />
+          <meshStandardMaterial color="#e2c58c" metalness={1} roughness={0.25} />
+        </mesh>
+        {/* Золотий ковпачок, вушко й нитка. */}
+        <mesh position={[0, 1.3, 0]}>
+          <cylinderGeometry args={[0.24, 0.3, 0.26, 48]} />
+          <meshStandardMaterial color="#d6b26e" metalness={1} roughness={0.28} />
+        </mesh>
+        <mesh position={[0, 1.52, 0]}>
+          <torusGeometry args={[0.11, 0.025, 12, 48]} />
+          <meshStandardMaterial color="#d6b26e" metalness={1} roughness={0.28} />
+        </mesh>
+        <mesh position={[0, 4.6, 0]}>
+          <cylinderGeometry args={[0.006, 0.006, 6, 6]} />
+          <meshBasicMaterial color="#dcc08e" transparent opacity={0.5} />
+        </mesh>
+      </group>
+    );
+  }
 
   return (
     <group ref={group}>
@@ -223,8 +316,9 @@ function Floaters({ count, animate, p, promo }: { count: number; animate: boolea
     const rand = mulberry32(5);
     return Array.from({ length: count }, (_, i) => {
       const side = i % 2 ? 1 : -1;
+      const spread = rand();
       return {
-        x: side * (2.6 + rand() * 3.6),
+        x: promo ? side * (6.2 + spread * 3) : side * (2.6 + spread * 3.6),
         y: (rand() - 0.5) * 5,
         z: 2 - (i / count) * (PATH + 4) - rand() * 2,
         speed: 0.25 + rand() * 0.5,
@@ -232,7 +326,7 @@ function Floaters({ count, animate, p, promo }: { count: number; animate: boolea
         scale: 0.28 + rand() * 0.3,
       };
     });
-  }, [count]);
+  }, [count, promo]);
 
   useFrame((state, delta) => {
     if (!animate) return;
@@ -258,7 +352,7 @@ function Floaters({ count, animate, p, promo }: { count: number; animate: boolea
           scale={item.scale}
         >
           {promo ? (
-            <sphereGeometry args={[0.85, 24, 24]} />
+            <sphereGeometry args={[0.85, 48, 48]} />
           ) : (
             <>
               {item.kind === 0 ? <octahedronGeometry args={[1, 0]} /> : null}
@@ -266,7 +360,17 @@ function Floaters({ count, animate, p, promo }: { count: number; animate: boolea
               {item.kind === 2 ? <icosahedronGeometry args={[0.9, 0]} /> : null}
             </>
           )}
-          <meshStandardMaterial color={promo && index % 3 === 1 ? "#f5c26b" : p.float} metalness={promo ? 0.9 : 0.7} roughness={promo ? 0.18 : 0.22} />
+          {promo ? (
+            <meshPhysicalMaterial
+              color={index % 3 === 1 ? "#d6b26e" : index % 3 === 2 ? "#4a0710" : p.float}
+              metalness={0.8}
+              roughness={index % 3 === 1 ? 0.3 : 0.1}
+              clearcoat={1}
+              clearcoatRoughness={0.05}
+            />
+          ) : (
+            <meshStandardMaterial color={p.float} metalness={0.7} roughness={0.22} />
+          )}
         </mesh>
       ))}
     </>
@@ -274,7 +378,7 @@ function Floaters({ count, animate, p, promo }: { count: number; animate: boolea
 }
 
 /** Камера летить уперед за скролом і трохи гойдається за курсором; світло їде разом із нею. */
-function Rig({ input, animate, p }: { input: SceneInput; animate: boolean; p: ReturnType<typeof palette> }) {
+function Rig({ input, animate, p, promo = false }: { input: SceneInput; animate: boolean; p: ReturnType<typeof palette>; promo?: boolean }) {
   const lights = useRef<THREE.Group>(null);
 
   useFrame(({ camera }) => {
@@ -288,7 +392,7 @@ function Rig({ input, animate, p }: { input: SceneInput; animate: boolean; p: Re
 
   return (
     <group ref={lights}>
-      <ambientLight intensity={0.6} />
+      <ambientLight intensity={promo ? 0.2 : 0.6} />
       <pointLight position={[4, 3, -2]} intensity={70} color={p.key} />
       <pointLight position={[-4, -2, -4]} intensity={40} color={p.fill} />
     </group>
@@ -316,12 +420,12 @@ export function SiteCanvas({
       style={{ pointerEvents: "none" }}
     >
       <fog attach="fog" args={[promo ? BG_PROMO : BG, 9, 42]} />
-      <Field count={compact ? 700 : 2200} animate={animate} color={p.field} />
-      {promo ? <Snow count={compact ? 450 : 1500} animate={animate} /> : null}
-      <Gates animate={animate} colors={[p.gateA, p.gateB]} />
+      <StudioEnv enabled={promo} />
+      <Field count={promo ? (compact ? 260 : 700) : compact ? 700 : 2200} animate={animate} color={p.field} promo={promo} />
+      {promo ? <Snow count={compact ? 260 : 800} animate={animate} /> : <Gates animate={animate} colors={[p.gateA, p.gateB]} />}
       <Core input={input} animate={animate} p={p} promo={promo} />
-      <Floaters count={compact ? 7 : 12} animate={animate} p={p} promo={promo} />
-      <Rig input={input} animate={animate} p={p} />
+      {promo ? null : <Floaters count={compact ? 7 : 12} animate={animate} p={p} promo={false} />}
+      <Rig input={input} animate={animate} p={p} promo={promo} />
     </Canvas>
   );
 }

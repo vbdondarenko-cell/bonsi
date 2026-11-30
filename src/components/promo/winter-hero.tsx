@@ -1,103 +1,98 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
-import { useRef, type PointerEvent } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { useRef } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { PROMO_DISCOUNT } from "@/lib/promo";
 import { Countdown } from "./countdown";
 
-/** Акційний hero: «−40%» у глибині з шарами, що по-різному реагують на курсор і скрол. Лише при html[data-promo="on"]. */
+const dates = [
+  { date: "06.12", title: "День святого Миколая", note: "старт знижки" },
+  { date: "25.12", title: "Різдво", note: "бриф і концепція" },
+  { date: "01.01", title: "Новий рік", note: "знижка діє далі" },
+  { date: "02.01", title: "Фінал сезону", note: "останній день" },
+];
+
+/**
+ * Святковий hero. Ліва колонка — редакційна типографіка, права лишається порожньою:
+ * там висить справжня 3D-куля з фонової сцени (site-canvas), тож глибина відчувається без декору поверх тексту.
+ * Видимий лише при html[data-promo="on"].
+ */
 export function WinterHero() {
-  const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const sx = useSpring(px, { stiffness: 90, damping: 20 });
-  const sy = useSpring(py, { stiffness: 90, damping: 20 });
-  const rotY = useTransform(sx, [-0.5, 0.5], [-14, 14]);
-  const rotX = useTransform(sy, [-0.5, 0.5], [10, -10]);
-
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  // «Занурення»: під час скролу сцена відлітає назад і розфокусується.
-  const dive = useTransform(scrollYProgress, [0, 1], [1, 0.82]);
-  const diveY = useTransform(scrollYProgress, [0, 1], [0, 90]);
-  const fade = useTransform(scrollYProgress, [0, 0.85], [1, 0.15]);
-
-  function onMove(event: PointerEvent<HTMLElement>) {
-    if (reduce || event.pointerType !== "mouse") return;
-    const r = event.currentTarget.getBoundingClientRect();
-    px.set((event.clientX - r.left) / r.width - 0.5);
-    py.set((event.clientY - r.top) / r.height - 0.5);
-  }
-  function onLeave() {
-    px.set(0);
-    py.set(0);
-  }
+  const y = useTransform(scrollYProgress, [0, 1], [0, 120]);
+  const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  const blur = useTransform(scrollYProgress, [0, 0.7], ["blur(0px)", "blur(6px)"]);
 
   return (
-    <section
-      ref={ref}
-      aria-labelledby="winter-title"
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
-      className="promo-only theme-void hero-section winter-hero relative isolate overflow-hidden"
-    >
-      <div aria-hidden="true" className="winter-aurora absolute inset-0 -z-10" />
-      <div aria-hidden="true" className="bg-grid absolute inset-0 -z-10 opacity-60" />
-
-      <Container className="relative grid items-center gap-10 pb-14 pt-10 sm:pb-20 sm:pt-14 lg:min-h-[34rem] lg:grid-cols-[1.05fr_1fr] lg:gap-6">
-        <motion.div style={{ y: diveY, opacity: fade }} className="relative z-10">
-          <p className="mb-6 inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/5 px-4 py-2 font-mono text-[0.7rem] uppercase tracking-[0.2em] text-[#ffd98a] backdrop-blur">
-            <span aria-hidden="true" className="size-2 rounded-full bg-[#ffd98a]" />
-            Зимова акція · 6 грудня — 2 січня
-          </p>
-          <h1
-            id="winter-title"
-            style={{ "--rise": "30px", "--dur": "0.9s" } as React.CSSProperties}
-            className="hero-rise text-[clamp(2.2rem,4.8vw,3.9rem)] font-semibold leading-[1.05] tracking-[-0.04em]"
-          >
-            Святкові знижки на <span className="winter-gradient-text">сайти та додатки</span>
-          </h1>
+    <section ref={ref} aria-labelledby="season-title" className="promo-only theme-void hero-section velvet-hero relative isolate overflow-hidden">
+      <Container className="relative">
+        <motion.div style={{ y, opacity, filter: blur }} className="pb-14 pt-14 sm:pt-20 lg:pb-16 lg:pt-24">
           <p
-            style={{ "--delay": "0.15s" } as React.CSSProperties}
-            className="hero-rise mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
+            style={{ "--dur": "0.8s" } as React.CSSProperties}
+            className="hero-rise flex items-center gap-4 font-mono text-[0.68rem] uppercase tracking-[0.26em] text-[var(--color-gold)]"
           >
-            Від Дня святого Миколая до першого тижня нового року — мінус {PROMO_DISCOUNT}% на всі послуги BONSI.
-            Запустіть проєкт зараз, а святкуйте з готовим продуктом.
+            <span aria-hidden="true" className="h-px w-10 bg-[var(--color-gold)]/60" />
+            Сезон BONSI · 2026/27
           </p>
 
-          <div style={{ "--delay": "0.28s" } as React.CSSProperties} className="hero-rise mt-7">
-            <p className="mb-3 font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted">До кінця акції</p>
-            <Countdown />
-          </div>
-
-          <div style={{ "--delay": "0.4s" } as React.CSSProperties} className="hero-rise mt-7 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="#order" >
-              Отримати −{PROMO_DISCOUNT}%
-            </ButtonLink>
-            <ButtonLink href="#offer" variant="ghost">
-              Ціни зі знижкою
-            </ButtonLink>
-          </div>
-        </motion.div>
-
-        {/* 3D-сцена: шари на різній глибині нахиляються за курсором. */}
-        <motion.div style={{ scale: dive, opacity: fade }} className="winter-stage relative mx-auto aspect-square w-full max-w-[34rem]">
-          <motion.div
-            aria-hidden="true"
-            style={{ rotateX: rotX, rotateY: rotY, transformPerspective: 1100, transformStyle: "preserve-3d" }}
-            className="absolute inset-0"
+          <h1
+            id="season-title"
+            style={{ "--rise": "36px", "--dur": "1.1s", "--delay": "0.05s" } as React.CSSProperties}
+            className="hero-rise mt-8 font-display text-[clamp(3.4rem,10vw,8.4rem)] font-normal leading-[0.92] tracking-[-0.035em]"
           >
-            <div className="winter-ring" style={{ transform: "translateZ(-80px)" }} />
-            <div className="winter-big" style={{ transform: "translateZ(0)" }}>
-              <span className="winter-big-back">−{PROMO_DISCOUNT}%</span>
-              <span className="winter-big-mid">−{PROMO_DISCOUNT}%</span>
-              <span className="winter-big-front">−{PROMO_DISCOUNT}%</span>
+            Святкові
+            <br />
+            <em className="champagne-text pr-2 not-italic [font-style:italic]">−{PROMO_DISCOUNT}%</em>
+            <span className="text-fg/90"> на все</span>
+          </h1>
+
+          <p
+            style={{ "--delay": "0.2s" } as React.CSSProperties}
+            className="hero-rise mt-8 max-w-[34rem] text-base leading-relaxed text-muted sm:text-lg"
+          >
+            Від Дня святого Миколая до 2 січня — знижка на дизайн і розробку сайтів, магазинів
+            і застосунків. Ціну фіксуємо в договорі на старті, а запускаємо вже в новому році.
+          </p>
+
+          <div
+            style={{ "--delay": "0.32s" } as React.CSSProperties}
+            className="hero-rise mt-10 flex flex-col gap-10 sm:flex-row sm:items-end sm:gap-14"
+          >
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href="#order">Отримати знижку</ButtonLink>
+              <ButtonLink href="#offer" variant="ghost">
+                Ціни сезону
+              </ButtonLink>
             </div>
-          </motion.div>
+            <div>
+              <p className="mb-3 font-mono text-[0.62rem] uppercase tracking-[0.22em] text-muted">До кінця сезону</p>
+              <Countdown />
+            </div>
+          </div>
         </motion.div>
       </Container>
+
+      {/* Календар сезону: чотири дати під тонкою лінією. */}
+      <div className="border-t border-line">
+        <Container>
+          <ol className="grid grid-cols-2 lg:grid-cols-4">
+            {dates.map((item, i) => (
+              <li
+                key={item.date}
+                style={{ "--delay": `${0.45 + i * 0.07}s` } as React.CSSProperties}
+                className={`hero-rise py-6 pr-4 ${i % 2 ? "border-l border-line pl-5 lg:pl-6" : ""} ${i === 2 ? "lg:border-l lg:pl-6" : ""} ${i > 1 ? "border-t border-line lg:border-t-0" : ""}`}
+              >
+                <span className="font-display text-2xl tabular-nums text-[var(--color-gold)]">{item.date}</span>
+                <span className="mt-2 block text-sm font-medium">{item.title}</span>
+                <span className="mt-0.5 block text-xs text-muted">{item.note}</span>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </div>
     </section>
   );
 }

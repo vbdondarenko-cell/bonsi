@@ -7,7 +7,6 @@ import { OrderSection } from "@/components/sections/order-section";
 import { PortfolioPreview } from "@/components/sections/portfolio-preview";
 import { Process } from "@/components/sections/process";
 import { ServicesBento } from "@/components/sections/services-bento";
-import { HolidayTimeline } from "@/components/promo/holiday-timeline";
 import { PromoOffer } from "@/components/promo/promo-offer";
 import { WinterHero } from "@/components/promo/winter-hero";
 import { StatsBand } from "@/components/sections/stats-band";
@@ -39,7 +38,6 @@ export default function HomePage() {
       <PromoOffer />
       <ServicesBento />
       <PortfolioPreview />
-      <HolidayTimeline />
       <Process />
       <Advantages />
       <FaqPreview />

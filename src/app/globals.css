@@ -16,6 +16,7 @@
   --color-danger: #ff7a88;
 
   --font-sans: "Onest Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Playfair Display Variable", "Playfair Display", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", monospace;
 
   --radius-card: 1.5rem;
@@ -334,145 +335,99 @@ html[data-cursors="on"] [data-cb]:not([data-built]) {
 }
 
 /* =====================================================================
- * Зимова акція −40% (6 грудня — 2 січня): преміальний червоний режим.
- * Вмикається атрибутом html[data-promo="on"] (див. src/lib/promo.ts); поза акцією ці правила не діють.
+ * Святковий сезон −40% (6 грудня — 2 січня): «червоний оксамит».
+ * Гранатова база, шампань-золото, редакційна серифна типографіка, легке зерно.
+ * Вмикається атрибутом html[data-promo="on"] (див. src/lib/promo.ts); поза сезоном ці правила не діють.
  * ===================================================================== */
 .promo-only { display: none; }
 html[data-promo="on"] .promo-only { display: block; }
 html[data-promo="on"] .promo-hide { display: none; }
-
-html[data-promo="on"] .theme-site,
-html[data-promo="on"] .theme-site .theme-void {
-  --color-bg: #0b0305;
-  --color-surface: rgb(26 8 12 / 0.74);
-  --color-surface-2: rgb(48 12 20 / 0.82);
-  --color-line: rgb(255 190 190 / 0.14);
-  --color-fg: #fff6f4;
-  --color-muted: #d3b3b3;
-  --color-accent: #e11d2e;
-  --color-accent-soft: #ff7482;
-  --color-accent-hover: #c4121f;
-  --color-gold: #ffd98a;
-}
-html[data-promo="on"] .theme-site .theme-void::before,
-html[data-promo="on"] .theme-site section[data-cb]:not(.hero-section)::before {
-  background: linear-gradient(90deg, transparent, rgb(255 116 130 / 0.4) 50%, transparent);
-}
-html[data-promo="on"] .theme-site #order { background: rgb(11 3 5 / 0.8); }
-html[data-promo="on"] ::selection { background: #e11d2e; }
-
-.promo-bar { background: #a30c1c; }
-.promo-glass {
-  background: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03));
-  border: 1px solid rgb(255 217 138 / 0.28);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 18px 40px -20px rgb(225 29 46 / 0.6);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
-
-/* Золото-червоний градієнт у заголовках і кнопка з внутрішнім «блиском». */
-.winter-gradient-text {
-  background: linear-gradient(100deg, #ff7482 0%, #ffd98a 45%, #ff7482 90%);
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  
-}
-@keyframes winter-shine { to { background-position: -220% 0; } }
-
-html[data-promo="on"] .theme-site .bg-accent {
-  background-image: linear-gradient(135deg, #ff3b4d, #e11d2e 50%, #a30c1c);
-  box-shadow: 0 10px 30px -10px rgb(225 29 46 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.3);
-}
-.winter-cta { position: relative; overflow: hidden; }
-.winter-cta::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
-  transform: translateX(-120%);
-  display: none;
-}
-@keyframes winter-sweep { to { transform: translateX(120%); } }
-
-.winter-pulse { animation: winter-pulse 1.8s ease-in-out infinite; }
-@keyframes winter-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(255 217 138 / 0.7); }
-  50% { box-shadow: 0 0 0 8px rgb(255 217 138 / 0); }
-}
-
-/* Hero: полярне сяйво + «занурення» шарів. */
-.winter-aurora {
-  background:
-    radial-gradient(ellipse 50% 60% at 78% 40%, rgb(190 18 40 / 0.3), transparent 70%),
-    radial-gradient(ellipse 70% 40% at 50% 110%, rgb(255 217 138 / 0.08), transparent 70%);
-  
-}
-@keyframes winter-drift { to { transform: translate3d(-2%, 2%, 0) scale(1.06); } }
-
-.winter-stage { perspective: 1100px; }
-.winter-ring {
-  position: absolute;
-  inset: 4%;
-  border-radius: 9999px;
-  border: 1px solid rgb(255 217 138 / 0.45);
-  box-shadow: 0 0 40px rgb(190 18 40 / 0.25);
-  animation: winter-spin 40s linear infinite;
-}
-.winter-ring-2 { inset: 0; border-style: dashed; border-color: rgb(255 116 130 / 0.5); animation-duration: 60s; animation-direction: reverse; }
-@keyframes winter-spin { to { rotate: 360deg; } }
-
-.winter-big { position: absolute; inset: 0; display: grid; place-items: center; transform-style: preserve-3d; }
-.winter-big > span {
-  grid-area: 1 / 1;
-  font-weight: 800;
-  font-size: clamp(5rem, 14vw, 9.5rem);
-  line-height: 1;
-  letter-spacing: -0.06em;
-  white-space: nowrap;
-}
-.winter-big-back { transform: translateZ(-60px); color: #3a050d; text-shadow: 0 0 40px rgb(190 18 40 / 0.5); }
-.winter-big-mid { transform: translateZ(-22px); color: #a30c1c; }
-.winter-big-front {
-  transform: translateZ(40px);
-  background: linear-gradient(170deg, #fff1d6 0%, #ffd98a 28%, #ff4457 60%, #b3101f 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.55));
-}
-
-/* Ялинкові кулі: радіальний градієнт + відблиск, плавають на різній глибині. */
-.winter-bauble {
-  border-radius: 9999px;
-  animation: winter-float 6s ease-in-out infinite;
-  box-shadow: 0 18px 30px -10px rgb(0 0 0 / 0.6), inset -6px -8px 14px rgb(0 0 0 / 0.35);
-}
-.winter-stage .winter-bauble { position: absolute; }
-.winter-bauble-red { background: radial-gradient(circle at 30% 28%, #ffb0b8 0%, #ff3b4d 28%, #c4121f 62%, #5d0511 100%); }
-.winter-bauble-gold { background: radial-gradient(circle at 30% 28%, #fff7e0 0%, #ffd98a 28%, #d99a2b 62%, #6d4609 100%); }
-@keyframes winter-float {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -16px; }
-}
-
-.winter-card {
-  background-image: linear-gradient(165deg, rgb(255 116 130 / 0.1), transparent 45%);
-}
-.winter-card-featured {
-  background-image: linear-gradient(165deg, rgb(255 217 138 / 0.14), rgb(225 29 46 / 0.1) 50%, transparent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 30px 80px -30px rgb(225 29 46 / 0.7) !important;
-}
-.winter-line { background: linear-gradient(90deg, transparent, rgb(255 217 138 / 0.5), transparent); }
-
-@media (prefers-reduced-motion: reduce) {
-  .winter-gradient-text, .winter-aurora, .winter-ring, .winter-bauble, .winter-cta::after, .winter-pulse { animation: none !important; }
-}
-
 .promo-inline { display: none; }
 html[data-promo="on"] .promo-inline { display: inline; }
 
-/* Спокійніший фон: 3D-сцена під акцією приглушена, щоб не конкурувати з текстом і картками. */
-html[data-promo="on"] .theme-site [data-allow-overflow] { opacity: 0.5; }
-html[data-promo="on"] .theme-site .card-shadow { background-color: rgb(14 5 8 / 0.82); }
+html[data-promo="on"] .theme-site,
+html[data-promo="on"] .theme-site .theme-void {
+  --color-bg: #0d0306;
+  --color-surface: rgb(24 7 11 / 0.78);
+  --color-surface-2: rgb(44 12 18 / 0.85);
+  --color-line: rgb(232 207 159 / 0.13);
+  --color-fg: #f7efe6;
+  --color-muted: #bfa9a2;
+  --color-accent: #b3121f;
+  --color-accent-soft: #dcc08e;
+  --color-accent-hover: #93101b;
+  --color-gold: #e2c58c;
+  --radius-card: 0.875rem;
+  --radius-btn: 9999px;
+}
+html[data-promo="on"] { background: #0d0306; }
+html[data-promo="on"] ::selection { background: #b3121f; color: #fff; }
+
+/* Редакційна пара: серифні заголовки + гротеск у тексті. */
+html[data-promo="on"] .theme-site :is(h1, h2) {
+  font-family: var(--font-display);
+  font-weight: 450;
+  letter-spacing: -0.025em;
+}
+.champagne-text {
+  background: linear-gradient(180deg, #f6e7c6 0%, #e2c58c 45%, #b8893f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Лінії-розділювачі секцій — шампань замість фіолету. */
+html[data-promo="on"] .theme-site .theme-void::before,
+html[data-promo="on"] .theme-site section[data-cb]:not(.hero-section)::before {
+  background: linear-gradient(90deg, transparent, rgb(226 197 140 / 0.28) 50%, transparent);
+}
+
+/* Картки: щільніші, тихі, з тонким верхнім відблиском. */
+html[data-promo="on"] .theme-site .card-shadow {
+  background-color: rgb(18 5 9 / 0.82);
+  background-image: linear-gradient(180deg, rgb(226 197 140 / 0.05), transparent 35%);
+  box-shadow: inset 0 1px 0 rgb(255 240 220 / 0.06), 0 30px 70px -40px rgb(0 0 0 / 0.9);
+}
+html[data-promo="on"] .theme-site #order { background: rgb(13 3 6 / 0.86); }
+
+/* Кнопки: суцільний кармін, без «неонового» сяйва; привид — шампань-обведення. */
+html[data-promo="on"] .theme-site .bg-accent {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 12px 30px -16px rgb(179 18 31 / 0.9);
+}
+
+/* Смуга сезону. */
+.promo-bar {
+  background: linear-gradient(90deg, #3a050d, #5c0a14 50%, #3a050d);
+  border-bottom: 1px solid rgb(226 197 140 / 0.18);
+}
+
+/* Фон hero: оксамитове світло праворуч, де висить 3D-куля. */
+.velvet-hero {
+  background:
+    radial-gradient(ellipse 45% 70% at 80% 35%, rgb(150 14 30 / 0.22), transparent 70%),
+    linear-gradient(180deg, transparent 70%, rgb(13 3 6 / 0.6));
+}
+
+/* Рядки прайсу: м'яке підсвічування при наведенні. */
+.price-row { transition: background-color 0.5s var(--ease-out-expo), padding 0.5s var(--ease-out-expo); }
+@media (hover: hover) {
+  .price-row:hover { background: linear-gradient(90deg, rgb(179 18 31 / 0.1), transparent 70%); padding-inline: 1rem; }
+}
+
+/* Плівкове зерно поверх сцени, під текстом: прибирає «цифрову» пластиковість градієнтів. */
+html[data-promo="on"] .theme-site::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* 3D-сцена: на головній повна, на внутрішніх сторінках і телефоні приглушена. */
+html[data-promo="on"] [data-allow-overflow][data-route="inner"] { opacity: 0.35; }
+@media (max-width: 767px) {
+  html[data-promo="on"] [data-allow-overflow][data-route="home"] { opacity: 0.55; }
+}

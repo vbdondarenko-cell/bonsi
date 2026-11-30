@@ -6,8 +6,7 @@ import { promoEndsAt } from "@/lib/promo";
 type Left = { d: number; h: number; m: number; s: number } | null;
 
 function compute(): Left {
-  const diff = promoEndsAt().getTime() - Date.now();
-  if (diff <= 0) return { d: 0, h: 0, m: 0, s: 0 };
+  const diff = Math.max(0, promoEndsAt().getTime() - Date.now());
   return {
     d: Math.floor(diff / 86_400_000),
     h: Math.floor(diff / 3_600_000) % 24,
@@ -18,7 +17,7 @@ function compute(): Left {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Відлік до кінця акції. На сервері показує «––», щоб розмітка збігалась під час гідратації. */
+/** Відлік до кінця акції: серифні цифри, розділені тонкими лініями. На сервері «––», щоб гідратація збігалась. */
 export function Countdown({ className = "" }: { className?: string }) {
   const [left, setLeft] = useState<Left>(null);
 
@@ -30,17 +29,17 @@ export function Countdown({ className = "" }: { className?: string }) {
 
   const cells: [string, string][] = [
     [left ? pad(left.d) : "––", "днів"],
-    [left ? pad(left.h) : "––", "годин"],
-    [left ? pad(left.m) : "––", "хвилин"],
-    [left ? pad(left.s) : "––", "секунд"],
+    [left ? pad(left.h) : "––", "год"],
+    [left ? pad(left.m) : "––", "хв"],
+    [left ? pad(left.s) : "––", "сек"],
   ];
 
   return (
-    <div role="timer" aria-label="До кінця акції" className={`flex gap-2 sm:gap-3 ${className}`}>
-      {cells.map(([value, label]) => (
-        <div key={label} className="promo-glass min-w-[4.25rem] flex-1 rounded-2xl px-3 py-3 text-center sm:min-w-[5.5rem] sm:flex-none sm:px-5 sm:py-4">
-          <div className="font-mono text-2xl font-semibold tabular-nums leading-none sm:text-4xl">{value}</div>
-          <div className="mt-2 text-[0.65rem] uppercase tracking-[0.18em] text-muted">{label}</div>
+    <div role="timer" aria-label="До кінця акції" className={`flex items-stretch ${className}`}>
+      {cells.map(([value, label], i) => (
+        <div key={label} className={`pr-5 sm:pr-7 ${i ? "border-l border-line pl-5 sm:pl-7" : ""}`}>
+          <div className="font-display text-[2.1rem] leading-none tabular-nums text-fg sm:text-[2.6rem]">{value}</div>
+          <div className="mt-2 font-mono text-[0.62rem] uppercase tracking-[0.22em] text-muted">{label}</div>
         </div>
       ))}
     </div>

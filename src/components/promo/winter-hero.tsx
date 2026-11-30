@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { PROMO_DISCOUNT } from "@/lib/promo";
 import { Countdown } from "./countdown";
+import { Garland } from "./garland";
 
 const dates = [
   { date: "06.12", title: "День святого Миколая", note: "старт знижки" },
@@ -15,8 +16,7 @@ const dates = [
 ];
 
 /**
- * Святковий hero. Ліва колонка — редакційна типографіка, права лишається порожньою:
- * там висить справжня 3D-куля з фонової сцени (site-canvas), тож глибина відчувається без декору поверх тексту.
+ * Hero сезону «Нічні гірлянди». Ліва колонка — текст, права порожня: там світиться 3D-ялинка з фонової сцени.
  * Видимий лише при html[data-promo="on"].
  */
 export function WinterHero() {
@@ -27,44 +27,45 @@ export function WinterHero() {
   const blur = useTransform(scrollYProgress, [0, 0.7], ["blur(0px)", "blur(6px)"]);
 
   return (
-    <section ref={ref} aria-labelledby="season-title" className="promo-only theme-void hero-section velvet-hero relative isolate overflow-hidden">
+    <section ref={ref} aria-labelledby="season-title" className="promo-only theme-void hero-section night-hero relative isolate overflow-hidden">
+      <Garland />
       <Container className="relative">
-        <motion.div style={{ y, opacity, filter: blur }} className="pb-14 pt-14 sm:pt-20 lg:pb-16 lg:pt-24">
+        <motion.div style={{ y, opacity, filter: blur }} className="pb-14 pt-28 sm:pt-36 lg:pb-16 lg:pt-40">
           <p
             style={{ "--dur": "0.8s" } as React.CSSProperties}
-            className="hero-rise flex items-center gap-4 font-mono text-[0.68rem] uppercase tracking-[0.26em] text-[var(--color-gold)]"
+            className="hero-rise flex items-center gap-3 font-mono text-[0.68rem] uppercase tracking-[0.26em] text-[var(--color-gold)]"
           >
-            <span aria-hidden="true" className="h-px w-10 bg-[var(--color-gold)]/60" />
-            Сезон BONSI · 2026/27
+            <span aria-hidden="true" className="twinkle-dot size-1.5 rounded-full bg-[var(--color-gold)]" />
+            Святковий сезон · 06.12 — 02.01
           </p>
 
-          <h1
-            id="season-title"
-            className="mt-8 font-display text-[clamp(3.4rem,10vw,8.4rem)] font-normal leading-[0.92] tracking-[-0.035em]"
-          >
+          <h1 id="season-title" className="mt-7 max-w-[15ch] text-[clamp(2.2rem,4.7vw,4.1rem)] leading-[1.05] tracking-[-0.03em]">
             <span className="line-mask">
               <span className="line-in" style={{ "--delay": "0.1s" } as React.CSSProperties}>
-                Святкові
+                Нехай ваш бізнес
               </span>
             </span>
             <span className="line-mask">
               <span className="line-in" style={{ "--delay": "0.22s" } as React.CSSProperties}>
-                <em className="champagne-text pr-3 [font-style:italic]">−{PROMO_DISCOUNT}%</em>
-                <span className="text-fg/90">на все</span>
+                <span className="glow-text">сяє</span> у новому році
               </span>
             </span>
           </h1>
 
-          <p
-            style={{ "--delay": "0.2s" } as React.CSSProperties}
-            className="hero-rise mt-8 max-w-[34rem] text-base leading-relaxed text-muted sm:text-lg"
-          >
-            Від Дня святого Миколая до 2 січня — знижка на дизайн і розробку сайтів, магазинів
-            і застосунків. Ціну фіксуємо в договорі на старті, а запускаємо вже в новому році.
-          </p>
-
           <div
             style={{ "--delay": "0.32s" } as React.CSSProperties}
+            className="hero-rise mt-9 flex flex-wrap items-center gap-x-6 gap-y-3"
+          >
+            <span className="glow-text display-face text-[clamp(3.6rem,9vw,7rem)] leading-none tracking-[-0.04em]">
+              −{PROMO_DISCOUNT}%
+            </span>
+            <span className="max-w-[17rem] text-base leading-snug text-muted sm:text-lg">
+              на дизайн і розробку сайтів, магазинів і застосунків
+            </span>
+          </div>
+
+          <div
+            style={{ "--delay": "0.44s" } as React.CSSProperties}
             className="hero-rise mt-10 flex flex-col gap-10 sm:flex-row sm:items-end sm:gap-14"
           >
             <div className="flex flex-col gap-3 sm:flex-row">
@@ -84,17 +85,20 @@ export function WinterHero() {
         </motion.div>
       </Container>
 
-      {/* Календар сезону: чотири дати під тонкою лінією. */}
+      {/* Календар сезону: чотири дати під тонкою лінією, кожна з «лампочкою». */}
       <div className="border-t border-line">
         <Container>
           <ol className="grid grid-cols-2 lg:grid-cols-4">
             {dates.map((item, i) => (
               <li
                 key={item.date}
-                style={{ "--delay": `${0.45 + i * 0.07}s` } as React.CSSProperties}
+                style={{ "--delay": `${0.55 + i * 0.07}s` } as React.CSSProperties}
                 className={`hero-rise py-6 pr-4 ${i % 2 ? "border-l border-line pl-5 lg:pl-6" : ""} ${i === 2 ? "lg:border-l lg:pl-6" : ""} ${i > 1 ? "border-t border-line lg:border-t-0" : ""}`}
               >
-                <span className="font-display text-2xl tabular-nums text-[var(--color-gold)]">{item.date}</span>
+                <span className="flex items-center gap-2.5">
+                  <span aria-hidden="true" className="twinkle-dot size-1.5 rounded-full bg-[var(--color-gold)]" style={{ animationDelay: `${i * 0.4}s` }} />
+                  <span className="display-face text-xl tabular-nums text-[var(--color-gold)]">{item.date}</span>
+                </span>
                 <span className="mt-2 block text-sm font-medium">{item.title}</span>
                 <span className="mt-0.5 block text-xs text-muted">{item.note}</span>
               </li>

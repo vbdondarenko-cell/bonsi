@@ -14,8 +14,8 @@ import { useEffect, useRef, useState } from "react";
  */
 
 const COLORS = ["#a591ff", "#34d399", "#f59e0b", "#38bdf8", "#f472b6", "#fb7185"];
-/** У святковому сезоні курсори в тон сайту: шампань, кармін, слонова кістка. */
-const SEASON_COLORS = ["#e2c58c", "#c8323f", "#f3e6d2", "#b8893f"];
+/** У святковому сезоні курсори кольорів гірлянди. */
+const SEASON_COLORS = ["#ffb547", "#ff5a4f", "#fff1d0", "#7fd1a8"];
 const LABELS = ["design", "frontend", "3d", "backend", "seo", "qa", "ux", "api", "motion", "copy", "tests", "devops"];
 
 type Point = { x: number; y: number };

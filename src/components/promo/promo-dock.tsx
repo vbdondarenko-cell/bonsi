@@ -53,9 +53,9 @@ export function PromoDock() {
         data-magnetic
         tabIndex={show ? 0 : -1}
         aria-hidden={show ? undefined : true}
-        className="group flex items-center gap-3 rounded-full border border-[var(--color-gold)]/30 bg-[rgb(20_5_9/0.85)] py-2 pl-2 pr-5 text-sm shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)] backdrop-blur-xl"
+        className="group flex items-center gap-3 rounded-full border border-[var(--color-gold)]/30 bg-[rgb(10_14_26/0.85)] py-2 pl-2 pr-5 text-sm shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)] backdrop-blur-xl"
       >
-        <span className="rounded-full bg-accent px-3 py-1.5 font-mono text-xs font-semibold text-white">−{PROMO_DISCOUNT}%</span>
+        <span className="rounded-full bg-accent px-3 py-1.5 font-mono text-xs font-semibold">−{PROMO_DISCOUNT}%</span>
         <span className="text-fg">
           Святковий сезон <span className="hidden text-muted sm:inline">· до 2 січня</span>
         </span>

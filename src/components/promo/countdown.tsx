@@ -38,7 +38,7 @@ export function Countdown({ className = "" }: { className?: string }) {
     <div role="timer" aria-label="До кінця акції" className={`flex items-stretch ${className}`}>
       {cells.map(([value, label], i) => (
         <div key={label} className={`pr-5 sm:pr-7 ${i ? "border-l border-line pl-5 sm:pl-7" : ""}`}>
-          <div className="font-display text-[2.1rem] leading-none tabular-nums text-fg sm:text-[2.6rem]">{value}</div>
+          <div className="display-face text-[1.7rem] leading-none tabular-nums text-fg sm:text-[2.1rem]">{value}</div>
           <div className="mt-2 font-mono text-[0.62rem] uppercase tracking-[0.22em] text-muted">{label}</div>
         </div>
       ))}

@@ -218,6 +218,8 @@ function Core({ input, animate, p, promo }: { input: SceneInput; animate: boolea
     // Святкова куля: у hero праворуч від тексту, далі відпливає до краю екрана й зменшується, щоб не заважати контенту.
     // На телефоні вона лише виглядає з правого верхнього кута.
     const leave = THREE.MathUtils.smoothstep(progress, 0.015, 0.1);
+    // Далі куля «підтягується» на нитці вгору й виходить із кадру: решта сторінки лишається чистою.
+    const exit = promo ? (wide ? THREE.MathUtils.smoothstep(progress, 0.09, 0.17) : THREE.MathUtils.smoothstep(progress, 0.02, 0.07)) : 0;
     const targetX = promo
       ? wide
         ? THREE.MathUtils.lerp(0.25, 0.47, leave) * view.width
@@ -227,8 +229,8 @@ function Core({ input, animate, p, promo }: { input: SceneInput; animate: boolea
         : 0;
     const targetY = promo
       ? wide
-        ? THREE.MathUtils.lerp(0.02, 0.12, leave) * view.height
-        : view.height * 0.3
+        ? (THREE.MathUtils.lerp(0.02, 0.12, leave) + exit * 0.95) * view.height
+        : (0.3 + exit * 0.9) * view.height
       : wide
         ? sample(CORE_Y, progress) * view.height
         : -view.height * 0.24;

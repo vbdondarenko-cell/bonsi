@@ -78,7 +78,7 @@ function Devices({ item }: { item: PublicCase }) {
   if (!desktop && !mobile) {
     // Застосунок у розробці: два телефони (Android та iOS) із каркасом інтерфейсу.
     return (
-      <div className="relative mx-auto flex aspect-[16/10] w-full max-w-[520px] items-center justify-center gap-5">
+      <div data-case-media className="relative mx-auto flex aspect-[16/10] w-full max-w-[520px] items-center justify-center gap-5">
         <div className="relative w-[28%] -rotate-6">
           <PhoneFrame>
             <AppPlaceholder />
@@ -98,7 +98,7 @@ function Devices({ item }: { item: PublicCase }) {
   return (
     // Телефон: вікно ПК і телефон стоять поруч без перекриття (обидва повністю видно).
     // Від sm: телефон накладається на правий нижній кут вікна браузера.
-    <div className="relative mx-auto flex w-full max-w-[520px] items-end gap-3 pt-4 sm:block sm:aspect-[16/11] sm:gap-0 sm:pt-0">
+    <div data-case-media className="relative mx-auto flex w-full max-w-[520px] items-end gap-3 pt-4 sm:block sm:aspect-[16/11] sm:gap-0 sm:pt-0">
       {desktop ? (
         <div className="relative w-[70%] sm:absolute sm:left-0 sm:top-0 sm:w-[86%]">
           <BrowserFrame src={desktop} host={host} alt={`${item.title}: версія для ПК`} />

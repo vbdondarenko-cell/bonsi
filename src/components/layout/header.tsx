@@ -150,7 +150,7 @@ export function Header() {
               </Link>
             );
           })}
-          <Link href={orderHref} className={buttonStyles("primary", "ml-1 min-h-10 px-4 text-sm lg:ml-2 lg:px-5")}>
+          <Link href={orderHref} data-magnetic className={buttonStyles("primary", "ml-1 min-h-10 px-4 text-sm lg:ml-2 lg:px-5")}>
             Обговорити проєкт
           </Link>
         </nav>

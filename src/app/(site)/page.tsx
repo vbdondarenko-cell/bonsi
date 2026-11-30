@@ -9,6 +9,7 @@ import { Process } from "@/components/sections/process";
 import { ServicesBento } from "@/components/sections/services-bento";
 import { PromoOffer } from "@/components/promo/promo-offer";
 import { WinterHero } from "@/components/promo/winter-hero";
+import { KineticBand } from "@/components/motion/kinetic-band";
 import { StatsBand } from "@/components/sections/stats-band";
 
 export const metadata: Metadata = {
@@ -37,6 +38,7 @@ export default function HomePage() {
       <StatsBand />
       <PromoOffer />
       <ServicesBento />
+      <KineticBand />
       <PortfolioPreview />
       <Process />
       <Advantages />

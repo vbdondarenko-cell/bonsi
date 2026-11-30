@@ -1,27 +1,25 @@
+import { CountUp } from "@/components/motion/count-up";
 import { Section } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { processSteps, services } from "@/lib/services";
 
-/**
- * Темна смуга з ключовими фактами, як блок «Два брати, які змінили систему» у 2brolab.
- * Усі цифри беруться з реальних даних сайту, нічого не вигадано. Цін тут немає: вони на /pricing.
- */
+/** Ключові факти великими цифрами, що «набігають» при появі. Усі значення з реальних даних сайту. */
 export function StatsBand() {
   const stats = [
-    { value: "2", label: "розробники ведуть проєкт без посередників" },
-    { value: String(processSteps.length), label: "етапи з проміжними результатами" },
-    { value: String(services.length), label: "напрямів: від сайтів до мобільних застосунків" },
+    { value: 2, label: "розробники ведуть проєкт без посередників" },
+    { value: processSteps.length, label: "етапи з проміжними результатами" },
+    { value: services.length, label: "напрямів: від сайтів до мобільних застосунків" },
   ];
 
   return (
-    <Section tone="void" className="!py-14 sm:!py-20">
-      <ul className="grid grid-cols-3 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line">
+    <Section tone="void" className="!py-12 sm:!py-20">
+      <ul className="grid grid-cols-3 border-y border-line">
         {stats.map((stat, index) => (
-          <li key={stat.label} className="bg-bg">
-            <Reveal delay={index * 0.08} className="h-full">
-              <div className="flex h-full flex-col gap-2 p-4 sm:gap-4 sm:p-9">
-                <p className="text-[clamp(2.25rem,6vw,3.5rem)] font-semibold leading-none tracking-[-0.04em]">
-                  {stat.value}
+          <li key={stat.label} className={index ? "border-l border-line" : undefined}>
+            <Reveal delay={index * 0.1} className="h-full">
+              <div className="flex h-full flex-col gap-3 px-3 py-8 sm:gap-5 sm:px-10 sm:py-12">
+                <p className="display-face text-[clamp(3rem,9vw,6.5rem)] leading-[0.85] tracking-[-0.04em] tabular-nums">
+                  <CountUp value={stat.value} />
                 </p>
                 <p className="max-w-[16rem] text-xs leading-snug text-muted sm:text-base">{stat.label}</p>
               </div>

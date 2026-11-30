@@ -68,11 +68,11 @@ export function WinterHero() {
             className="hero-rise mt-10 flex flex-col gap-10 sm:flex-row sm:items-end sm:gap-14"
           >
             <div className="flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="#order" className="group">
+              <ButtonLink href="#order" className="group" data-magnetic>
                 Отримати знижку
                 <span aria-hidden="true" className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1">→</span>
               </ButtonLink>
-              <ButtonLink href="#offer" variant="ghost">
+              <ButtonLink href="#offer" variant="ghost" data-magnetic>
                 Ціни сезону
               </ButtonLink>
             </div>

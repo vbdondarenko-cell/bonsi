@@ -460,3 +460,102 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
+
+/* =====================================================================
+ * Рух і деталі агентського рівня (працюють і поза сезоном; кольори — з токенів теми).
+ * ===================================================================== */
+
+/* Дисплейний шрифт: у сезон — серифний Playfair, поза сезоном — основний гротеск. */
+.display-face { font-family: var(--font-sans); font-weight: 600; }
+html[data-promo="on"] .display-face { font-family: var(--font-display); font-weight: 450; }
+
+/* Кінетична стрічка: другий ряд — контурні літери. */
+.kinetic-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-fg) 45%, transparent);
+}
+.kinetic-band { border-block: 1px solid var(--color-line); }
+
+/* Етапи процесу: точка загоряється, коли етап у центрі екрана (opacity керує motion). */
+.process-dot { box-shadow: 0 0 0 6px var(--color-bg); }
+li:hover > .process-dot { border-color: var(--color-accent-soft); color: var(--color-fg); }
+
+/* Картки з «прожектором» за курсором. */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out-expo);
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--color-accent-soft) 16%, transparent), transparent 65%);
+}
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out-expo);
+  padding: 1px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--color-accent-soft) 70%, transparent), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+@media (hover: hover) {
+  .spotlight:hover::before, .spotlight:hover::after { opacity: 1; }
+}
+
+/* FAQ: плавне розкриття відповіді (де підтримується ::details-content). */
+.theme-site { interpolate-size: allow-keywords; }
+.theme-site details::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition: block-size 0.55s var(--ease-out-expo), content-visibility 0.55s allow-discrete;
+}
+.theme-site details[open]::details-content { block-size: auto; }
+.theme-site details summary { transition: color 0.3s; }
+@media (hover: hover) { .theme-site details summary:hover { color: var(--color-accent-soft); } }
+
+/* Посилання з лінією, що «пробігає» знизу при наведенні. */
+.link-sweep { background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.6rem) / 0 1px no-repeat; transition: background-size 0.5s var(--ease-out-expo), color 0.3s; }
+@media (hover: hover) { .link-sweep:hover { background-size: 100% 1px; } }
+
+/* Футер: гігантський підпис, що проявляється знизу. */
+.footer-wordmark {
+  font-size: clamp(6rem, 27vw, 26rem);
+  margin-bottom: -0.12em;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-fg) 14%, transparent), transparent 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Скріншоти кейсів розкриваються «шторкою» під час прокрутки. */
+    .theme-site [data-case-media] {
+      animation: media-wipe linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+    .footer-wordmark {
+      animation: wordmark-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes media-wipe {
+  from { clip-path: inset(14% 10% 14% 10% round 1.25rem); transform: scale(0.92) translateY(30px); opacity: 0.3; }
+  to { clip-path: inset(-20% -20% -20% -20% round 0); transform: none; opacity: 1; }
+}
+@keyframes wordmark-rise {
+  from { transform: translateY(40%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}

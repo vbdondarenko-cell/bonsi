@@ -6,6 +6,8 @@ import { ScrollBuilder } from "@/components/intro/scroll-builder";
 import { Tracker } from "@/components/analytics/tracker";
 import { PromoBar } from "@/components/promo/promo-bar";
 import { SmoothScroll } from "@/components/promo/smooth-scroll";
+import { PromoDock } from "@/components/promo/promo-dock";
+import { Magnetic } from "@/components/motion/magnetic";
 import { promoBootScript } from "@/lib/promo";
 import { SiteScene } from "@/components/three/site-scene";
 
@@ -21,6 +23,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       />
       <script dangerouslySetInnerHTML={{ __html: promoBootScript }} />
       <SmoothScroll />
+      <Magnetic />
       <ScrollBuilder />
       <Tracker />
       <SiteScene />
@@ -37,6 +40,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         {children}
       </main>
       <Footer />
+      <PromoDock />
       </div>
     </div>
   );

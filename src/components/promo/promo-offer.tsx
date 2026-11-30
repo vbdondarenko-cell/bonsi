@@ -41,7 +41,7 @@ export function PromoOffer() {
                         featured ? "winter-card-featured border-[#ffd98a]/50" : "border-line"
                       }`}
                     >
-                      <span className="absolute right-5 top-5 rounded-full bg-accent px-3 py-1 font-mono text-xs font-semibold text-white shadow-[0_0_24px_rgb(225_29_46/0.6)]">
+                      <span className="absolute right-5 top-5 rounded-full bg-accent px-3 py-1 font-mono text-xs font-semibold text-white">
                         −{PROMO_DISCOUNT}%
                       </span>
                       <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-soft">{tier.title}</p>

@@ -1,28 +1,18 @@
 import Link from "next/link";
 import { PROMO_DISCOUNT } from "@/lib/promo";
 
-const items = [
-  "День святого Миколая · 6 грудня",
-  `−${PROMO_DISCOUNT}% на всі сайти`,
-  "Різдво · 25 грудня",
-  `−${PROMO_DISCOUNT}% на розробку й дизайн`,
-  "Новий рік · 1 січня",
-  "Акція до 2 січня",
-];
-
-/** Тонка святкова стрічка над шапкою. Видима лише при html[data-promo="on"]. */
+/** Тонка святкова смуга над шапкою. Видима лише при html[data-promo="on"]. */
 export function PromoBar() {
   return (
-    <div className="promo-only promo-bar relative z-[60] overflow-hidden border-b border-white/10 text-[0.72rem]">
-      <Link href="/#order" aria-label={`Зимова акція −${PROMO_DISCOUNT}% до 2 січня. Обговорити проєкт`} className="marquee block py-2">
-        <div className="marquee-track font-mono uppercase tracking-[0.2em] text-white">
-          {[...items, ...items, ...items, ...items].map((text, i) => (
-            <span key={i} aria-hidden={i >= items.length ? true : undefined} className="flex shrink-0 items-center gap-6 pr-6">
-              {text}
-              <span aria-hidden="true" className="text-[#ffd98a]">✦</span>
-            </span>
-          ))}
-        </div>
+    <div className="promo-only promo-bar relative z-[60] border-b border-white/10">
+      <Link
+        href="/#order"
+        className="mx-auto flex max-w-[1200px] items-center justify-center gap-x-3 px-4 py-2 text-center text-[0.8rem] font-medium text-white"
+      >
+        <span>Зимова акція −{PROMO_DISCOUNT}% на всі послуги</span>
+        <span aria-hidden="true" className="hidden text-white/40 sm:inline">·</span>
+        <span className="hidden text-white/80 sm:inline">6 грудня — 2 січня</span>
+        <span aria-hidden="true" className="underline underline-offset-4">Обговорити проєкт →</span>
       </Link>
     </div>
   );

@@ -25,7 +25,7 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{
           __html:
             // У dev (npm run dev) інтро грає при кожному завантаженні, щоб його було видно; у продакшні — раз за сесію.
-            `(function(){try{var d=document.documentElement;var f=location.search.indexOf("intro=1")>-1;var once=${process.env.NODE_ENV === "production" ? 'sessionStorage.getItem("bonsi-intro")' : "false"};var s=!f&&(navigator.webdriver||once||matchMedia("(prefers-reduced-motion: reduce)").matches);if(!s)d.setAttribute("data-intro","play")}catch(e){}})()`,
+            `(function(){try{var d=document.documentElement;var f=location.search.indexOf("intro=1")>-1;var once=${process.env.NODE_ENV === "production" ? 'sessionStorage.getItem("bonsi-intro")' : "false"};var s=!f&&(navigator.webdriver||once||d.getAttribute("data-promo")==="on"||matchMedia("(prefers-reduced-motion: reduce)").matches);if(!s)d.setAttribute("data-intro","play")}catch(e){}})()`,
         }}
       />
       <HomeIntro />

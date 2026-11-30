@@ -7,6 +7,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import type { CoreState } from "./crystal-blast";
 
 const projected = new THREE.Vector3();
+/** Спільний стан головної кулі для «супутника» (друга куля глибше в сцені). */
+const corePosition = new THREE.Vector3();
+const coreScale = { value: 1 };
+const coreLeave = { value: 0 };
+const coreWide = { value: true };
 
 export type SceneInput = {
   /** Екранний стан кристала: сюди пишемо позицію (для кліку), звідси читаємо масштаб/оберт анімації «вибуху». */
@@ -230,6 +235,10 @@ function Core({ input, animate, p, promo }: { input: SceneInput; animate: boolea
     node.position.x = THREE.MathUtils.lerp(node.position.x, targetX, 0.06);
     node.position.y = THREE.MathUtils.lerp(node.position.y, targetY + (animate ? Math.sin(clock.elapsedTime * 0.7) * 0.12 : 0), 0.06);
     node.position.z = z;
+    corePosition.copy(node.position);
+    coreScale.value = node.scale.x;
+    coreWide.value = wide;
+    coreLeave.value = promo ? THREE.MathUtils.smoothstep(progress, 0.015, 0.1) : 1;
 
     const core = input.core.current;
     const base = promo ? (wide ? THREE.MathUtils.lerp(0.82, 0.55, leave) : 0.34) : wide ? 0.82 : 0.6;
@@ -259,20 +268,12 @@ function Core({ input, animate, p, promo }: { input: SceneInput; animate: boolea
       <group ref={group}>
         <mesh>
           <sphereGeometry args={[1.25, 96, 96]} />
-          <meshPhysicalMaterial color={p.core} metalness={0.75} roughness={0.12} clearcoat={1} clearcoatRoughness={0.04} envMapIntensity={1.6} />
+          <meshPhysicalMaterial color={p.core} metalness={0.6} roughness={0.16} clearcoat={1} clearcoatRoughness={0.03} iridescence={0.25} iridescenceIOR={1.4} envMapIntensity={1.5} />
         </mesh>
-        {/* Тонкий гравійований пояс. */}
+        {/* Ледь помітна волосяна гравіровка по екватору. */}
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[1.255, 0.012, 12, 200]} />
-          <meshStandardMaterial color="#e2c58c" metalness={1} roughness={0.2} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.42, 0]}>
-          <torusGeometry args={[1.18, 0.006, 8, 200]} />
-          <meshStandardMaterial color="#e2c58c" metalness={1} roughness={0.25} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -0.42, 0]}>
-          <torusGeometry args={[1.18, 0.006, 8, 200]} />
-          <meshStandardMaterial color="#e2c58c" metalness={1} roughness={0.25} />
+          <torusGeometry args={[1.262, 0.005, 8, 240]} />
+          <meshStandardMaterial color="#e2c58c" metalness={1} roughness={0.3} />
         </mesh>
         {/* Золотий ковпачок, вушко й нитка. */}
         <mesh position={[0, 1.3, 0]}>
@@ -304,6 +305,41 @@ function Core({ input, animate, p, promo }: { input: SceneInput; animate: boolea
       <mesh rotation={[Math.PI / 2.3, 0, 0]}>
         <torusGeometry args={[2.1, 0.012, 8, 160]} />
         <meshBasicMaterial color={p.ring} transparent opacity={0.6} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Друга, золота куля глибше й вище за головну: дає паралакс і відчуття простору. Зникає разом із hero. */
+function Companion({ animate }: { animate: boolean }) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame((state, delta) => {
+    const node = ref.current;
+    if (!node) return;
+    const k = coreScale.value;
+    node.position.set(
+      corePosition.x + 3.1 * k,
+      corePosition.y + 2.1 * k + (animate ? Math.sin(state.clock.elapsedTime * 0.5 + 1) * 0.08 : 0),
+      corePosition.z - 4,
+    );
+    const target = coreWide.value ? k * 0.5 * (1 - coreLeave.value) : 0;
+    node.scale.setScalar(THREE.MathUtils.lerp(node.scale.x, target, 0.08));
+    node.visible = node.scale.x > 0.01;
+    if (animate) node.rotation.y -= delta * 0.18;
+  });
+  return (
+    <group ref={ref} scale={0}>
+      <mesh>
+        <sphereGeometry args={[1.25, 64, 64]} />
+        <meshPhysicalMaterial color="#c9a25e" metalness={1} roughness={0.22} clearcoat={0.6} clearcoatRoughness={0.1} />
+      </mesh>
+      <mesh position={[0, 1.3, 0]}>
+        <cylinderGeometry args={[0.24, 0.3, 0.26, 48]} />
+        <meshStandardMaterial color="#e8d2a0" metalness={1} roughness={0.3} />
+      </mesh>
+      <mesh position={[0, 6, 0]}>
+        <cylinderGeometry args={[0.006, 0.006, 9, 6]} />
+        <meshBasicMaterial color="#dcc08e" transparent opacity={0.35} />
       </mesh>
     </group>
   );
@@ -424,6 +460,7 @@ export function SiteCanvas({
       <Field count={promo ? (compact ? 260 : 700) : compact ? 700 : 2200} animate={animate} color={p.field} promo={promo} />
       {promo ? <Snow count={compact ? 260 : 800} animate={animate} /> : <Gates animate={animate} colors={[p.gateA, p.gateB]} />}
       <Core input={input} animate={animate} p={p} promo={promo} />
+      {promo ? <Companion animate={animate} /> : null}
       {promo ? null : <Floaters count={compact ? 7 : 12} animate={animate} p={p} promo={false} />}
       <Rig input={input} animate={animate} p={p} promo={promo} />
     </Canvas>

@@ -14,6 +14,8 @@ import { useEffect, useRef, useState } from "react";
  */
 
 const COLORS = ["#a591ff", "#34d399", "#f59e0b", "#38bdf8", "#f472b6", "#fb7185"];
+/** У святковому сезоні курсори в тон сайту: шампань, кармін, слонова кістка. */
+const SEASON_COLORS = ["#e2c58c", "#c8323f", "#f3e6d2", "#b8893f"];
 const LABELS = ["design", "frontend", "3d", "backend", "seo", "qa", "ux", "api", "motion", "copy", "tests", "devops"];
 
 type Point = { x: number; y: number };
@@ -33,6 +35,7 @@ export function ScrollBuilder() {
     const root = document.documentElement;
     (window as unknown as { __cb?: boolean }).__cb = true;
     if (root.dataset.cursors !== "on") return;
+    const palette = root.dataset.promo === "on" ? SEASON_COLORS : COLORS;
 
     const timers: number[] = [];
     const queue: HTMLElement[] = [];
@@ -79,7 +82,7 @@ export function ScrollBuilder() {
             : { x: Math.random() * vw, y: vh + 40 };
           return {
             id: base + i,
-            color: COLORS[(base + i) % COLORS.length],
+            color: palette[(base + i) % palette.length],
             label: LABELS[(base + i) % LABELS.length],
             from,
             to,

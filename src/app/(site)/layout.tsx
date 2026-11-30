@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/header";
 import { ScrollBuilder } from "@/components/intro/scroll-builder";
 import { Tracker } from "@/components/analytics/tracker";
 import { PromoBar } from "@/components/promo/promo-bar";
+import { SmoothScroll } from "@/components/promo/smooth-scroll";
 import { promoBootScript } from "@/lib/promo";
 import { SiteScene } from "@/components/three/site-scene";
 
@@ -19,6 +20,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         }}
       />
       <script dangerouslySetInnerHTML={{ __html: promoBootScript }} />
+      <SmoothScroll />
       <ScrollBuilder />
       <Tracker />
       <SiteScene />

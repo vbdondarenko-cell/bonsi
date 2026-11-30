@@ -40,13 +40,19 @@ export function WinterHero() {
 
           <h1
             id="season-title"
-            style={{ "--rise": "36px", "--dur": "1.1s", "--delay": "0.05s" } as React.CSSProperties}
-            className="hero-rise mt-8 font-display text-[clamp(3.4rem,10vw,8.4rem)] font-normal leading-[0.92] tracking-[-0.035em]"
+            className="mt-8 font-display text-[clamp(3.4rem,10vw,8.4rem)] font-normal leading-[0.92] tracking-[-0.035em]"
           >
-            Святкові
-            <br />
-            <em className="champagne-text pr-2 not-italic [font-style:italic]">−{PROMO_DISCOUNT}%</em>
-            <span className="text-fg/90"> на все</span>
+            <span className="line-mask">
+              <span className="line-in" style={{ "--delay": "0.1s" } as React.CSSProperties}>
+                Святкові
+              </span>
+            </span>
+            <span className="line-mask">
+              <span className="line-in" style={{ "--delay": "0.22s" } as React.CSSProperties}>
+                <em className="champagne-text pr-3 [font-style:italic]">−{PROMO_DISCOUNT}%</em>
+                <span className="text-fg/90">на все</span>
+              </span>
+            </span>
           </h1>
 
           <p
@@ -62,7 +68,10 @@ export function WinterHero() {
             className="hero-rise mt-10 flex flex-col gap-10 sm:flex-row sm:items-end sm:gap-14"
           >
             <div className="flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="#order">Отримати знижку</ButtonLink>
+              <ButtonLink href="#order" className="group">
+                Отримати знижку
+                <span aria-hidden="true" className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1">→</span>
+              </ButtonLink>
               <ButtonLink href="#offer" variant="ghost">
                 Ціни сезону
               </ButtonLink>

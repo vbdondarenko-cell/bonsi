@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/google";
 import { expectNoA11yViolations } from "./support/a11y";
-import { answerToConfirm, fillAndConsent, skipToName, stubTelegram } from "./support/order-chat";
+import { answerToConfirm, fillAndConsent, holdTelegram, skipToName, stubTelegram } from "./support/order-chat";
 
 // Без анімації «друкує…»: тести проходять швидше, а сама пауза покрита reduced-motion логікою компонента.
 test.use({ reducedMotion: "reduce" });
@@ -60,6 +60,42 @@ test.describe("чат-заявка", () => {
     expect(text).toContain("сайт не зберіг");
     expect(text).not.toContain("BON-2026");
   });
+});
+
+test.describe("конверсія Google Ads із форми заявки", () => {
+  for (const path of ["/", "/contact"]) {
+    test(`${path}: тег gtm.js і конверсія «Надсилання форми для лідів» після успішної заявки`, async ({ page, google }) => {
+      await page.route("**/api/orders", (route) =>
+        route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ ticket: "BON-2026-00042" }) }),
+      );
+      await holdTelegram(page);
+      await page.goto(path);
+      await expect.poll(() => google.scripts).toEqual(["https://www.googletagmanager.com/gtm.js?id=GTM-54FBKJFN"]);
+      expect(await page.evaluate(() => typeof (window as Window & { gtag_report_conversion?: unknown }).gtag_report_conversion)).toBe("function");
+
+      await page.waitForTimeout(3200); // мінімальний час заповнення форми (антиспам)
+      await page.locator("#order").getByRole("button", { name: "Landing Page" }).click();
+      await fillAndConsent(page);
+      const telegram = page.waitForRequest(/^https:\/\/t\.me\/bonsi_studio\?text=/);
+      await page.getByRole("button", { name: "Надіслати заявку" }).click();
+      await expect(page.getByText("BON-2026-00042")).toBeVisible();
+
+      const conversions = await page.evaluate(() =>
+        ((window as Window & { dataLayer?: unknown[] }).dataLayer ?? [])
+          .map((entry) => Array.from(entry as ArrayLike<unknown>))
+          .filter((args) => args[0] === "event" && args[1] === "conversion")
+          .map((args) => {
+            const params = args[2] as Record<string, unknown>;
+            return { send_to: params.send_to, value: params.value, currency: params.currency, callback: typeof params.event_callback };
+          }),
+      );
+      expect(conversions).toEqual([
+        { send_to: "AW-18600621741/bJEoCMyIlMEdEK3tu6VF", value: 1, currency: "UAH", callback: "function" },
+      ]);
+      // Тег тут — заглушка й не відповідає, але перехід у Telegram не губиться: спрацьовує запасний таймаут.
+      await telegram;
+    });
+  }
 });
 
 test.describe("опитування без зайвих запитань і без цін", () => {

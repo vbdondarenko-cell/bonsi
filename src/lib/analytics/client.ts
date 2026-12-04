@@ -132,6 +132,19 @@ export function reportAdsConversion(done: () => void) {
   });
 }
 
+/**
+ * `gtag_report_conversion(url)` з коду конверсії Google Ads («Надсилання форми для лідів»): ті самі параметри,
+ * але з запасним таймаутом, щоб заблокований тег не залишив людину без переходу за посиланням.
+ */
+export function installReportConversion() {
+  (window as Window & { gtag_report_conversion?: (url?: string) => false }).gtag_report_conversion = (url) => {
+    reportAdsConversion(() => {
+      if (typeof url !== "undefined") window.location.assign(url);
+    });
+    return false;
+  };
+}
+
 /** Заявку надіслано: фіксуємо її за джерелом цієї сесії. */
 export function trackLead() {
   if (isTrackingDisabled()) return;

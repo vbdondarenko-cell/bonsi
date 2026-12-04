@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/google";
 import { mkdirSync } from "node:fs";
 import { settleMotion } from "./support/a11y";
 

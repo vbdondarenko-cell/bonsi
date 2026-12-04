@@ -3,13 +3,16 @@
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useState } from "react";
-import { isTrackingDisabled } from "@/lib/analytics/client";
-import { GOOGLE_ADS_ID, GOOGLE_TAG_ID } from "@/lib/analytics/google";
+import { installReportConversion, isTrackingDisabled } from "@/lib/analytics/client";
+import { GOOGLE_TAG_ID } from "@/lib/analytics/google";
 
 /**
- * Теги Google (Ads + тег GTM + за потреби GA4). Вантажаться лише для звичайних відвідувачів:
- * не в адмінці, не на «своїх» пристроях (cookie bonsi_ignore) і не при Do Not Track / Global Privacy Control.
- * Інакше наші власні заходи й тести спотворювали б дані реклами.
+ * Тег Google з Google Ads: gtm.js контейнера GTM-54FBKJFN. У контейнері вже є призначення Ads AW-18600621741
+ * (перегляди сторінок, ремаркетинг, конверсії), тож окремий `gtag('config', 'AW-…')` не потрібен, а `config`
+ * з ідентифікатором GTM змушував Google вантажити контейнер удруге. GA4 підключається, лише якщо заданий gaId.
+ *
+ * Вантажиться лише для звичайних відвідувачів: не в адмінці, не на «своїх» пристроях (cookie bonsi_ignore)
+ * і не при Do Not Track / Global Privacy Control. Інакше наші власні заходи й тести спотворювали б дані реклами.
  */
 export function GoogleTag({ gaId }: { gaId?: string }) {
   const pathname = usePathname();
@@ -20,19 +23,22 @@ export function GoogleTag({ gaId }: { gaId?: string }) {
     if (!isTrackingDisabled()) setEnabled(true);
   }, [pathname]);
 
+  useEffect(() => {
+    if (enabled) installReportConversion();
+  }, [enabled]);
+
   if (!enabled) return null;
 
-  const ids = [GOOGLE_ADS_ID, GOOGLE_TAG_ID, ...(gaId ? [gaId] : [])];
   const init =
     "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());" +
-    ids.map((id) => `gtag('config','${id}');`).join("");
+    (gaId ? `gtag('config','${gaId}');` : "");
 
   return (
     <>
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_TAG_ID}`} strategy="afterInteractive" />
       <Script id="google-tag-init" strategy="afterInteractive">
         {init}
       </Script>
+      <Script src={`https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG_ID}`} strategy="afterInteractive" />
     </>
   );
 }

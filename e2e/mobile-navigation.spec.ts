@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/google";
 
 const mobileViewports = [
   { width: 320, height: 568 },
